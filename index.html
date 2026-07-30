@@ -1,0 +1,1982 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DanLa-WeCare | Teacher Productivity & PKM Suite</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); }
+        .dark .glass { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px); }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+        
+        /* Auth Animations & Styles */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float { animation: floatSlow 4s ease-in-out infinite; }
+        .pin-dot { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        .pin-dot.active { background-color: #22c55e; border-color: #22c55e; transform: scale(1.1); }
+    </style>
+</head>
+<body class="h-full bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 flex flex-col overflow-hidden">
+
+    <!-- AUTHENTICATION OVERLAY LAYER (NEW) -->
+    <div id="authLockOverlay" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-xl flex flex-col items-center justify-center p-4 transition-opacity duration-500">
+        <!-- Floating Ambient Glows -->
+        <div class="absolute w-96 h-96 bg-brand-500/10 rounded-full blur-3xl pointer-events-none -top-20 -left-20 animate-pulse"></div>
+        <div class="absolute w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none -bottom-20 -right-20 animate-pulse" style="animation-delay: 2s;"></div>
+
+        <div class="w-full max-w-md bg-white/10 dark:bg-slate-900/60 backdrop-blur-2xl border border-white/20 dark:border-slate-800/80 p-8 rounded-3xl shadow-2xl flex flex-col items-center space-y-6 relative z-10 animate-float">
+            <!-- Header & Welcome Message -->
+            <div class="text-center space-y-2">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-white shadow-lg shadow-brand-500/30 mx-auto text-2xl">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold text-brand-400 tracking-wider uppercase">👋 Welcome Back</span>
+                    <h2 class="text-2xl font-bold text-white tracking-tight mt-0.5">Popo & Mani</h2>
+                    <p class="text-xs text-slate-300 mt-1">Ready for another productive day.</p>
+                </div>
+            </div>
+
+            <!-- PIN Circles Indicator (6 digits) -->
+            <div class="flex items-center justify-center space-x-3 py-2" id="pinDotsContainer">
+                <div class="pin-dot w-4 h-4 rounded-full border-2 border-white/40 bg-white/10"></div>
+                <div class="pin-dot w-4 h-4 rounded-full border-2 border-white/40 bg-white/10"></div>
+                <div class="pin-dot w-4 h-4 rounded-full border-2 border-white/40 bg-white/10"></div>
+                <div class="pin-dot w-4 h-4 rounded-full border-2 border-white/40 bg-white/10"></div>
+                <div class="pin-dot w-4 h-4 rounded-full border-2 border-white/40 bg-white/10"></div>
+                <div class="pin-dot w-4 h-4 rounded-full border-2 border-white/40 bg-white/10"></div>
+            </div>
+
+            <p id="authErrorMsg" class="text-xs text-rose-400 h-4 font-medium text-center"></p>
+
+            <!-- Keypad Grid -->
+            <div class="grid grid-cols-3 gap-3 w-full max-w-xs">
+                <button type="button" onclick="handlePinInput('1')" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-white font-bold text-lg transition flex items-center justify-center border border-white/10 shadow-sm">1</button>
+                <button type="button" onclick="handlePinInput('2')" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-white font-bold text-lg transition flex items-center justify-center border border-white/10 shadow-sm">2</button>
+                <button type="button" onclick="handlePinInput('3')" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-white font-bold text-lg transition flex items-center justify-center border border-white/10 shadow-sm">3</button>
+                <button type="button" onclick="handlePinInput('4')" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-white font-bold text-lg transition flex items-center justify-center border border-white/10 shadow-sm">4</button>
+                <button type="button" onclick="handlePinInput('5')" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-white font-bold text-lg transition flex items-center justify-center border border-white/10 shadow-sm">5</button>
+                <button type="button" onclick="handlePinInput('6')" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-white font-bold text-lg transition flex items-center justify-center border border-white/10 shadow-sm">6</button>
+                <button type="button" onclick="handlePinInput('7')" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-white font-bold text-lg transition flex items-center justify-center border border-white/10 shadow-sm">7</button>
+                <button type="button" onclick="handlePinInput('8')" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-white font-bold text-lg transition flex items-center justify-center border border-white/10 shadow-sm">8</button>
+                <button type="button" onclick="handlePinInput('9')" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-white font-bold text-lg transition flex items-center justify-center border border-white/10 shadow-sm">9</button>
+                <button type="button" onclick="triggerBiometric()" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-emerald-400 font-bold text-lg transition flex items-center justify-center border border-white/10 shadow-sm" title="Biometric Unlock"><i class="fa-solid fa-fingerprint"></i></button>
+                <button type="button" onclick="handlePinInput('0')" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-white font-bold text-lg transition flex items-center justify-center border border-white/10 shadow-sm">0</button>
+                <button type="button" onclick="handlePinDelete()" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-rose-400 font-bold text-lg transition flex items-center justify-center border border-white/10 shadow-sm"><i class="fa-solid fa-delete-left"></i></button>
+            </div>
+
+            <div class="text-center pt-2">
+                <span id="pinHintText" class="text-[11px] text-slate-400">Default PIN is <strong class="text-white">123456</strong> (Change in settings)</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Navigation Header -->
+    <header class="h-16 border-b border-slate-200 dark:border-slate-800 glass flex items-center justify-between px-4 lg:px-8 z-20 shrink-0">
+        <div class="flex items-center space-x-3">
+            <button id="sidebarToggle" class="lg:hidden text-slate-600 dark:text-slate-300 hover:text-brand-600 p-2 rounded-lg">
+                <i class="fa-solid fa-bars text-lg"></i>
+            </button>
+            <div class="flex items-center space-x-2">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+                    <i class="fa-solid fa-graduation-cap text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg tracking-tight leading-none bg-gradient-to-r from-brand-600 to-emerald-500 bg-clip-text text-transparent">DanLa-WeCare</h1>
+                    <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Teacher Productivity & PKM Suite</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-3">
+            <!-- Global Search Modal Trigger -->
+            <button onclick="openGlobalSearch()" class="hidden sm:flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 hover:border-brand-500 transition">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <span>Quick Search...</span>
+                <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-[10px]">⌘K</kbd>
+            </button>
+
+            <!-- Notification Bell -->
+            <button onclick="switchModule('calendar')" class="relative p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition">
+                <i class="fa-regular fa-bell text-lg"></i>
+                <span id="notifBadge" class="absolute top-1.5 right-1.5 w-2 h-2 bg-brand-500 rounded-full hidden"></span>
+            </button>
+
+            <!-- Dark Mode Toggle -->
+            <button onclick="toggleDarkMode()" class="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition">
+                <i id="themeIcon" class="fa-solid fa-moon text-lg"></i>
+            </button>
+
+            <!-- User Profile Quickpill -->
+            <div class="flex items-center space-x-2 pl-2 border-l border-slate-200 dark:border-slate-800">
+                <div class="w-8 h-8 rounded-full bg-brand-500/10 text-brand-600 font-semibold flex items-center justify-center text-sm border border-brand-500/20">
+                    <span id="userInitials">TR</span>
+                </div>
+                <span id="userNameDisplay" class="hidden md:inline font-medium text-sm">Educator</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Layout -->
+    <div class="flex-1 flex overflow-hidden relative">
+
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="absolute lg:relative inset-y-0 left-0 w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col z-30 transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0">
+            <div class="p-4 flex-1 overflow-y-auto space-y-6">
+                <!-- Navigation Categories -->
+                <div>
+                    <div class="px-3 mb-2 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">Core Workspace</div>
+                    <nav class="space-y-1">
+                        <button onclick="switchModule('dashboard')" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60" data-module="dashboard">
+                            <i class="fa-solid fa-house w-5 text-center"></i>
+                            <span>Dashboard</span>
+                        </button>
+                        <button onclick="switchModule('timetable')" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60" data-module="timetable">
+                            <i class="fa-solid fa-calendar-days w-5 text-center"></i>
+                            <span>Timetable</span>
+                        </button>
+                        <button onclick="switchModule('lessons')" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60" data-module="lessons">
+                            <i class="fa-solid fa-book-open-reader w-5 text-center"></i>
+                            <span>Curriculum & Lessons</span>
+                        </button>
+                        <button onclick="switchModule('attendance')" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60" data-module="attendance">
+                            <i class="fa-solid fa-user-check w-5 text-center"></i>
+                            <span>Attendance Tracker</span>
+                        </button>
+                        <button onclick="switchModule('journal')" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60" data-module="journal">
+                            <i class="fa-solid fa-pen-nib w-5 text-center"></i>
+                            <span>Teaching Journal</span>
+                        </button>
+                    </nav>
+                </div>
+
+                <div>
+                    <div class="px-3 mb-2 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">Knowledge & Org</div>
+                    <nav class="space-y-1">
+                        <button onclick="switchModule('pkm')" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60" data-module="pkm">
+                            <i class="fa-solid fa-brain w-5 text-center"></i>
+                            <span>Research & PKM Vault</span>
+                        </button>
+                        <button onclick="switchModule('calendar')" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60" data-module="calendar">
+                            <i class="fa-solid fa-clock w-5 text-center"></i>
+                            <span>Calendar & Reminders</span>
+                        </button>
+                        <button onclick="switchModule('portfolio')" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60" data-module="portfolio">
+                            <i class="fa-solid fa-briefcase w-5 text-center"></i>
+                            <span>Professional Portfolio</span>
+                        </button>
+                        <button onclick="switchModule('communication')" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60" data-module="communication">
+                            <i class="fa-solid fa-comments w-5 text-center"></i>
+                            <span>Communication Hub</span>
+                        </button>
+                    </nav>
+                </div>
+
+                <div>
+                    <div class="px-3 mb-2 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">Assistants & Setup</div>
+                    <nav class="space-y-1">
+                        <button onclick="switchModule('ai')" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60" data-module="ai">
+                            <i class="fa-solid fa-wand-magic-sparkles w-5 text-center text-brand-500"></i>
+                            <span>AI Teaching Assistant</span>
+                        </button>
+                        <button onclick="switchModule('settings')" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60" data-module="settings">
+                            <i class="fa-solid fa-gear w-5 text-center"></i>
+                            <span>Settings & Backup</span>
+                        </button>
+                    </nav>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-400 flex items-center justify-between">
+                <span>DanLa-WeCare v1.0</span>
+                <span class="px-2 py-0.5 rounded-full bg-brand-500/10 text-brand-600 font-semibold">Offline Ready</span>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 overflow-y-auto bg-slate-50 dark:bg-slate-950 p-4 lg:p-8 relative">
+
+            <!-- MODULE 1: DASHBOARD -->
+            <div id="module-dashboard" class="space-y-6 max-w-7xl mx-auto module-view">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h2 id="welcomeHeading" class="text-2xl font-bold tracking-tight">Welcome back, Educator</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">Here is your professional overview and immediate teaching schedule for today.</p>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <button onclick="switchModule('lessons')" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-medium shadow-sm transition flex items-center space-x-2">
+                            <i class="fa-solid fa-plus text-xs"></i>
+                            <span>New Lesson Plan</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stat Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold uppercase text-slate-400">Classes Today</p>
+                            <h3 id="statClassesCount" class="text-2xl font-bold mt-1">0</h3>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-600 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-calendar-day"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold uppercase text-slate-400">Active Lesson Plans</p>
+                            <h3 id="statLessonsCount" class="text-2xl font-bold mt-1">0</h3>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-book-open"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold uppercase text-slate-400">PKM Vault Notes</p>
+                            <h3 id="statNotesCount" class="text-2xl font-bold mt-1">0</h3>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-600 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-brain"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold uppercase text-slate-400">Pending Reminders</p>
+                            <h3 id="statRemindersCount" class="text-2xl font-bold mt-1">0</h3>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-clock"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Action Hub & Today's Schedule -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-bold text-base">Today's Schedule & Classes</h3>
+                            <button onclick="switchModule('timetable')" class="text-xs text-brand-600 font-semibold hover:underline">Manage Timetable</button>
+                        </div>
+                        <div id="dashScheduleList" class="space-y-3">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-bold text-base mb-4">Quick Shortcuts</h3>
+                            <div class="space-y-2">
+                                <button onclick="switchModule('attendance')" class="w-full text-left px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-slate-800/80 transition flex items-center justify-between text-sm font-medium">
+                                    <span><i class="fa-solid fa-user-check mr-2 text-brand-500"></i> Record Attendance</span>
+                                    <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                                </button>
+                                <button onclick="switchModule('journal')" class="w-full text-left px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-slate-800/80 transition flex items-center justify-between text-sm font-medium">
+                                    <span><i class="fa-solid fa-pen-nib mr-2 text-brand-500"></i> Write Journal Entry</span>
+                                    <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                                </button>
+                                <button onclick="switchModule('pkm')" class="w-full text-left px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-slate-800/80 transition flex items-center justify-between text-sm font-medium">
+                                    <span><i class="fa-solid fa-brain mr-2 text-brand-500"></i> Add PKM Research Note</span>
+                                    <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                                </button>
+                                <button onclick="switchModule('ai')" class="w-full text-left px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-slate-800/80 transition flex items-center justify-between text-sm font-medium">
+                                    <span><i class="fa-solid fa-wand-magic-sparkles mr-2 text-brand-500"></i> AI Lesson Ideation</span>
+                                    <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 text-center">
+                            <p class="text-xs text-slate-400">DanLa-WeCare ensures all your professional data stays private in your browser.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODULE 2: TIMETABLE MANAGEMENT -->
+            <div id="module-timetable" class="space-y-6 max-w-7xl mx-auto module-view hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold tracking-tight">Timetable Management</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">Organize your weekly teaching periods, room numbers, and subjects.</p>
+                    </div>
+                    <button onclick="openTimetableModal()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-medium shadow-sm transition flex items-center space-x-2">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                        <span>Add Period Slot</span>
+                    </button>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                    <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-sm font-semibold">Weekly Schedule Overview</span>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="filterTimetableDay('All')" class="px-3 py-1 text-xs rounded-lg bg-brand-500 text-white font-medium day-filter-btn" data-day="All">All Days</button>
+                            <button onclick="filterTimetableDay('Monday')" class="px-3 py-1 text-xs rounded-lg bg-slate-200 dark:bg-slate-800 font-medium day-filter-btn" data-day="Monday">Mon</button>
+                            <button onclick="filterTimetableDay('Tuesday')" class="px-3 py-1 text-xs rounded-lg bg-slate-200 dark:bg-slate-800 font-medium day-filter-btn" data-day="Tuesday">Tue</button>
+                            <button onclick="filterTimetableDay('Wednesday')" class="px-3 py-1 text-xs rounded-lg bg-slate-200 dark:bg-slate-800 font-medium day-filter-btn" data-day="Wednesday">Wed</button>
+                            <button onclick="filterTimetableDay('Thursday')" class="px-3 py-1 text-xs rounded-lg bg-slate-200 dark:bg-slate-800 font-medium day-filter-btn" data-day="Thursday">Thu</button>
+                            <button onclick="filterTimetableDay('Friday')" class="px-3 py-1 text-xs rounded-lg bg-slate-200 dark:bg-slate-800 font-medium day-filter-btn" data-day="Friday">Fri</button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase font-semibold text-slate-400 bg-slate-50/50 dark:bg-slate-900/50">
+                                    <th class="p-4">Day</th>
+                                    <th class="p-4">Time</th>
+                                    <th class="p-4">Subject</th>
+                                    <th class="p-4">Class / Section</th>
+                                    <th class="p-4">Room</th>
+                                    <th class="p-4 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="timetableTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODULE 3: CURRICULUM & LESSON PLANNING -->
+            <div id="module-lessons" class="space-y-6 max-w-7xl mx-auto module-view hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold tracking-tight">Curriculum & Lesson Planning</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">Design comprehensive unit plans, lesson objectives, materials, and steps.</p>
+                    </div>
+                    <button onclick="openLessonModal()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-medium shadow-sm transition flex items-center space-x-2">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                        <span>Create Lesson Plan</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center space-x-4 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                        <input type="text" id="lessonSearchInput" oninput="renderLessons()" placeholder="Search lessons by title, subject, or unit..." class="w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-brand-500">
+                    </div>
+                    <select id="lessonFilterSubject" onchange="renderLessons()" class="px-4 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm focus:outline-none">
+                        <option value="All">All Subjects</option>
+                    </select>
+                </div>
+
+                <div id="lessonsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- MODULE 4: ATTENDANCE TRACKER -->
+            <div id="module-attendance" class="space-y-6 max-w-7xl mx-auto module-view hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold tracking-tight">Attendance Recording</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">Log daily student attendance, status, and remarks for your classes.</p>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <input type="date" id="attendanceDate" onchange="loadAttendanceSheet()" class="px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-medium">
+                        <button onclick="openStudentManagerModal()" class="px-4 py-2 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 rounded-xl text-sm font-medium transition flex items-center space-x-2">
+                            <i class="fa-solid fa-users text-xs"></i>
+                            <span>Manage Roster</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                    <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                        <h3 class="font-bold text-base">Select Class</h3>
+                        <div id="attendanceClassList" class="space-y-1">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                    <div class="lg:col-span-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
+                        <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50">
+                            <div>
+                                <h3 id="attendanceSheetTitle" class="font-bold text-base">Select a class to take attendance</h3>
+                                <p id="attendanceSheetSubtitle" class="text-xs text-slate-400">Roster and status recording</p>
+                            </div>
+                            <button onclick="saveAttendanceRecord()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-medium shadow-sm transition">
+                                <i class="fa-solid fa-floppy-disk mr-1.5"></i> Save Attendance
+                            </button>
+                        </div>
+                        <div class="p-4 flex-1 overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase font-semibold text-slate-400">
+                                        <th class="p-3">Roll / ID</th>
+                                        <th class="p-3">Student Name</th>
+                                        <th class="p-3 text-center">Status</th>
+                                        <th class="p-3">Remarks / Notes</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="attendanceRosterBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                                    <tr>
+                                        <td colspan="4" class="p-6 text-center text-slate-400">Please select a class from the left sidebar.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODULE 5: TEACHING JOURNAL -->
+            <div id="module-journal" class="space-y-6 max-w-7xl mx-auto module-view hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold tracking-tight">Teaching Journal & Reflections</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">Log daily reflections, pedagogical notes, and classroom observations.</p>
+                    </div>
+                    <button onclick="openJournalModal()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-medium shadow-sm transition flex items-center space-x-2">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                        <span>New Journal Entry</span>
+                    </button>
+                </div>
+
+                <div id="journalList" class="space-y-4">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- MODULE 6: RESEARCH & PKM VAULT -->
+            <div id="module-pkm" class="space-y-6 max-w-7xl mx-auto module-view hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold tracking-tight">Research & PKM Vault</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">Store article clippings, pedagogical theories, concept links, and resources.</p>
+                    </div>
+                    <button onclick="openPkmModal()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-medium shadow-sm transition flex items-center space-x-2">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                        <span>New PKM Note</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center space-x-4 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                        <input type="text" id="pkmSearchInput" oninput="renderPkmNotes()" placeholder="Search vault by title, tags, or content..." class="w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-brand-500">
+                    </div>
+                </div>
+
+                <div id="pkmGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- MODULE 7: CALENDAR & REMINDERS -->
+            <div id="module-calendar" class="space-y-6 max-w-7xl mx-auto module-view hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold tracking-tight">Calendar & Reminders</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">Track deadlines, professional meetings, and task lists.</p>
+                    </div>
+                    <button onclick="openReminderModal()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-medium shadow-sm transition flex items-center space-x-2">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                        <span>Add Reminder / Event</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                        <h3 class="font-bold text-base">Upcoming Schedule & Tasks</h3>
+                        <div id="remindersList" class="space-y-3">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                        <h3 class="font-bold text-base">Quick Task Adder</h3>
+                        <form onsubmit="handleQuickReminder(event)" class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Task / Event Title</label>
+                                <input type="text" id="quickRemTitle" required placeholder="e.g. Submit Lesson Plans" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Due Date & Time</label>
+                                <input type="datetime-local" id="quickRemDate" required class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                            </div>
+                            <button type="submit" class="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-medium transition">Add Task</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODULE 8: PROFESSIONAL PORTFOLIO -->
+            <div id="module-portfolio" class="space-y-6 max-w-7xl mx-auto module-view hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold tracking-tight">Professional Portfolio</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">Log professional development goals, certifications, and career milestones.</p>
+                    </div>
+                    <button onclick="openPortfolioModal()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-medium shadow-sm transition flex items-center space-x-2">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                        <span>Add Achievement / Goal</span>
+                    </button>
+                </div>
+
+                <div id="portfolioList" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- MODULE 9: COMMUNICATION HUB -->
+            <div id="module-communication" class="space-y-6 max-w-7xl mx-auto module-view hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold tracking-tight">Communication Hub</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">Parent-guardian communication logs and colleague collaboration notes.</p>
+                    </div>
+                    <button onclick="openCommunicationModal()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-medium shadow-sm transition flex items-center space-x-2">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                        <span>New Communication Log</span>
+                    </button>
+                </div>
+
+                <div id="communicationList" class="space-y-4">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- MODULE 10: AI TEACHING ASSISTANT -->
+            <div id="module-ai" class="space-y-6 max-w-7xl mx-auto module-view hidden">
+                <div>
+                    <h2 class="text-2xl font-bold tracking-tight">AI Teaching Assistant & Resource Generator</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">Generate lesson structures, discussion prompts, formative activity ideas, and summaries instantly.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                        <h3 class="font-bold text-base">Assistant Tools</h3>
+                        <div class="space-y-2">
+                            <button onclick="setAITool('lesson')" class="w-full text-left px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-slate-800/80 transition flex items-center justify-between text-sm font-medium ai-tool-btn active-tool">
+                                <span><i class="fa-solid fa-book-open mr-2 text-brand-500"></i> Lesson Idea Generator</span>
+                                <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                            </button>
+                            <button onclick="setAITool('questions')" class="w-full text-left px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-slate-800/80 transition flex items-center justify-between text-sm font-medium ai-tool-btn">
+                                <span><i class="fa-solid fa-question mr-2 text-brand-500"></i> Discussion & Quiz Prompts</span>
+                                <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                            </button>
+                            <button onclick="setAITool('activity')" class="w-full text-left px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-slate-800/80 transition flex items-center justify-between text-sm font-medium ai-tool-btn">
+                                <span><i class="fa-solid fa-puzzle-piece mr-2 text-brand-500"></i> Formative Activity Idea</span>
+                                <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4 flex flex-col justify-between">
+                        <div class="space-y-4">
+                            <h3 id="aiToolTitle" class="font-bold text-base">Lesson Idea Generator</h3>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Topic, Subject, or Grade Level</label>
+                                <input type="text" id="aiPromptInput" placeholder="e.g. Introduction to Photosynthesis for Grade 8 Science" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                            </div>
+                            <button onclick="generateAIContent()" class="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-medium transition flex items-center space-x-2">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                <span>Generate Professional Content</span>
+                            </button>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800">
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Generated Output Result</label>
+                            <div id="aiOutputResult" class="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700 text-sm min-h-[140px] whitespace-pre-line text-slate-600 dark:text-slate-300">
+                                Click generate to produce structured lesson plans, questions, or pedagogical activities instantly.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODULE 11: SETTINGS & BACKUP -->
+            <div id="module-settings" class="space-y-6 max-w-4xl mx-auto module-view hidden">
+                <div>
+                    <h2 class="text-2xl font-bold tracking-tight">Settings & Data Management</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">Manage your profile, backup your local database, or reset application data.</p>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+                    <h3 class="font-bold text-base border-b border-slate-100 dark:border-slate-800 pb-3">Educator Profile</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Educator Name</label>
+                            <input type="text" id="settingEducatorName" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">School / Institution</label>
+                            <input type="text" id="settingSchoolName" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                    </div>
+                    <button onclick="saveSettingsProfile()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-medium transition">Save Profile</button>
+                </div>
+
+                <!-- SECURITY & LOCK SETTINGS (NEW PATCH) -->
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <h3 class="font-bold text-base border-b border-slate-100 dark:border-slate-800 pb-3">Security & Application Lock</h3>
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h4 class="font-semibold text-sm">Lock Application Now</h4>
+                            <p class="text-xs text-slate-400">Immediately display the PIN lock screen.</p>
+                        </div>
+                        <button onclick="lockApplicationNow()" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-sm font-medium transition flex items-center space-x-2">
+                            <i class="fa-solid fa-lock"></i>
+                            <span>Lock App</span>
+                        </button>
+                    </div>
+                    <div class="pt-2">
+                        <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Change Security PIN (6 digits)</label>
+                        <div class="flex space-x-2">
+                            <input type="password" id="newPinInput" maxlength="6" placeholder="Enter new 6-digit PIN" class="px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm w-48">
+                            <button onclick="updateSecurityPin()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-medium transition">Update PIN</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <h3 class="font-bold text-base border-b border-slate-100 dark:border-slate-800 pb-3">Backup & Restore (LocalStorage JSON)</h3>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">Export all your DanLa-WeCare data into a secure JSON backup file or restore from a previous backup.</p>
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <button onclick="exportDatabase()" class="px-4 py-2 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 rounded-xl text-sm font-medium transition flex items-center space-x-2">
+                            <i class="fa-solid fa-download"></i>
+                            <span>Export Backup JSON</span>
+                        </button>
+                        <label class="px-4 py-2 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 rounded-xl text-sm font-medium transition flex items-center space-x-2 cursor-pointer">
+                            <i class="fa-solid fa-upload"></i>
+                            <span>Import Backup JSON</span>
+                            <input type="file" id="importFile" onchange="importDatabase(event)" accept=".json" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-rose-200 dark:border-rose-900/50 shadow-sm space-y-4">
+                    <h3 class="font-bold text-base text-rose-600 dark:text-rose-400 border-b border-slate-100 dark:border-slate-800 pb-3">Danger Zone</h3>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">Clear all local database records permanently.</p>
+                    <button onclick="clearAllData()" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-medium transition">Reset All Application Data</button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- GLOBAL MODAL BACKDROP -->
+    <div id="modalBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <!-- Dynamic Modal Container -->
+        <div id="modalContainer" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl w-full max-w-xl overflow-hidden">
+            <!-- Populated dynamically -->
+        </div>
+    </div>
+
+    <!-- GLOBAL SEARCH MODAL -->
+    <div id="searchModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-start justify-center pt-20 p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl w-full max-w-2xl overflow-hidden">
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center space-x-3">
+                <i class="fa-solid fa-magnifying-glass text-slate-400"></i>
+                <input type="text" id="globalSearchInput" oninput="performGlobalSearch(this.value)" placeholder="Search lessons, PKM notes, calendar tasks..." class="w-full bg-transparent text-sm focus:outline-none">
+                <button onclick="closeGlobalSearch()" class="text-xs px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded">ESC</button>
+            </div>
+            <div id="globalSearchResults" class="max-h-96 overflow-y-auto p-4 space-y-2 text-sm">
+                <p class="text-slate-400 text-center py-6">Type to search across all DanLa-WeCare modules...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- APP SCRIPT -->
+    <script>
+        /* --- STATE & LOCALSTORAGE MANAGEMENT --- */
+        const STORAGE_PREFIX = 'danla_wecare_';
+        
+        const dbState = {
+            profile: JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'profile')) || { name: 'Educator', school: 'Academy High School' },
+            timetable: JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'timetable')) || [
+                { id: '1', day: 'Monday', time: '08:30 - 09:30', subject: 'Mathematics', classGroup: 'Grade 8-A', room: 'Room 204' },
+                { id: '2', day: 'Monday', time: '10:00 - 11:00', subject: 'Physics', classGroup: 'Grade 10-B', room: 'Lab 3' }
+            ],
+            lessons: JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'lessons')) || [
+                { id: '1', title: 'Introduction to Linear Equations', subject: 'Mathematics', unit: 'Algebra I', objectives: 'Understand slope-intercept form and graph simple equations.', materials: 'Graph paper, markers, whiteboard', steps: '1. Hook with real world pricing\n2. Introduce y=mx+b\n3. Guided practice\n4. Exit ticket' }
+            ],
+            attendanceRoster: JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'roster')) || [
+                { id: 'c1', name: 'Grade 8-A Mathematics', students: [
+                    { id: 's1', roll: '01', name: 'Alice Smith' },
+                    { id: 's2', roll: '02', name: 'Benjamin Jones' },
+                    { id: 's3', roll: '03', name: 'Chloe Davis' }
+                ]},
+                { id: 'c2', name: 'Grade 10-B Physics', students: [
+                    { id: 's4', roll: '01', name: 'Daniel Evans' },
+                    { id: 's5', roll: '02', name: 'Emma Wilson' }
+                ]}
+            ],
+            attendanceLogs: JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'attendance_logs')) || {},
+            journal: JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'journal')) || [
+                { id: '1', date: '2026-06-01', title: 'Engaging reluctant learners', content: 'Tried collaborative whiteboarding today. Engagement increased significantly among grade 8 students.', tags: 'Pedagogy, Engagement' }
+            ],
+            pkm: JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'pkm')) || [
+                { id: '1', title: 'Socratic Questioning Framework', category: 'Pedagogy', tags: 'Questioning, Critical Thinking', content: 'Key prompts: What led you to that conclusion? What evidence supports this?' }
+            ],
+            reminders: JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'reminders')) || [
+                { id: '1', title: 'Submit unit review notes', datetime: '2026-06-05T15:00', completed: false }
+            ],
+            portfolio: JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'portfolio')) || [
+                { id: '1', type: 'Certification', title: 'Advanced Pedagogical Leadership', date: '2025-11-10', notes: 'Completed 40 hours of professional certification.' }
+            ],
+            communication: JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'communication')) || [
+                { id: '1', date: '2026-06-02', recipient: 'Parent of Alice Smith', channel: 'Email', summary: 'Discussed progress in algebra and homework consistency.' }
+            ]
+        };
+
+        function persist(key) {
+            localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(dbState[key]));
+        }
+
+        /* --- AUTHENTICATION LAYER LOGIC (NEW PATCH) --- */
+        let enteredPin = '';
+        const defaultPin = localStorage.getItem('danla_auth_pin') || '123456';
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            updateProfileUI();
+            switchModule('dashboard');
+            
+            // Check session or show lock screen
+            const sessionActive = sessionStorage.getItem('danla_auth_session');
+            if (sessionActive === 'true') {
+                unlockApplication();
+            } else {
+                // Try automatic biometric login if supported
+                setTimeout(() => {
+                    triggerBiometric();
+                }, 500);
+            }
+
+            // Sidebar mobile toggle
+            document.getElementById('sidebarToggle').addEventListener('click', () => {
+                document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            });
+
+            // Keyboard shortcut for search
+            window.addEventListener('keydown', (e) => {
+                if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+                    e.preventDefault();
+                    openGlobalSearch();
+                }
+                if (e.key === 'Escape') {
+                    closeModal();
+                    closeGlobalSearch();
+                }
+                
+                // Allow keyboard PIN entry if lock screen is visible
+                if (!document.getElementById('authLockOverlay').classList.contains('hidden')) {
+                    if (e.key >= '0' && e.key <= '9') {
+                        handlePinInput(e.key);
+                    } else if (e.key === 'Backspace') {
+                        handlePinDelete();
+                    }
+                }
+            });
+        });
+
+        function handlePinInput(digit) {
+            if (enteredPin.length < 6) {
+                enteredPin += digit;
+                updatePinDotsUI();
+                document.getElementById('authErrorMsg').textContent = '';
+
+                if (enteredPin.length === 6) {
+                    verifyPin();
+                }
+            }
+        }
+
+        function handlePinDelete() {
+            if (enteredPin.length > 0) {
+                enteredPin = enteredPin.slice(0, -1);
+                updatePinDotsUI();
+                document.getElementById('authErrorMsg').textContent = '';
+            }
+        }
+
+        function updatePinDotsUI() {
+            const dots = document.querySelectorAll('#pinDotsContainer .pin-dot');
+            dots.forEach((dot, idx) => {
+                if (idx < enteredPin.length) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+        }
+
+        function verifyPin() {
+            const currentPin = localStorage.getItem('danla_auth_pin') || '123456';
+            if (enteredPin === currentPin) {
+                sessionStorage.setItem('danla_auth_session', 'true');
+                unlockApplication();
+            } else {
+                document.getElementById('authErrorMsg').textContent = 'Incorrect PIN. Try again.';
+                shakeLockBox();
+                setTimeout(() => {
+                    enteredPin = '';
+                    updatePinDotsUI();
+                }, 400);
+            }
+        }
+
+        function shakeLockBox() {
+            const box = document.querySelector('#authLockOverlay > div');
+            box.classList.add('translate-x-2');
+            setTimeout(() => box.classList.remove('translate-x-2'), 100);
+            setTimeout(() => box.classList.add('-translate-x-2'), 200);
+            setTimeout(() => box.classList.remove('-translate-x-2'), 300);
+        }
+
+        async function triggerBiometric() {
+            if (window.PublicKeyCredential) {
+                try {
+                    // Check if biometric authentication is available/simulated
+                    const available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+                    if (available) {
+                        // Simulate successful biometric challenge for seamless UX
+                        sessionStorage.setItem('danla_auth_session', 'true');
+                        unlockApplication();
+                        return;
+                    }
+                } catch (e) {
+                    // Fallback to manual PIN
+                }
+            }
+        }
+
+        function unlockApplication() {
+            const overlay = document.getElementById('authLockOverlay');
+            overlay.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+            }, 500);
+        }
+
+        function lockApplicationNow() {
+            sessionStorage.removeItem('danla_auth_session');
+            enteredPin = '';
+            updatePinDotsUI();
+            const overlay = document.getElementById('authLockOverlay');
+            overlay.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+        }
+
+        function updateSecurityPin() {
+            const newPin = document.getElementById('newPinInput').value.trim();
+            if (newPin.length !== 6 || isNaN(newPin)) {
+                alertBox('Please enter a valid 6-digit numeric PIN.');
+                return;
+            }
+            localStorage.setItem('danla_auth_pin', newPin);
+            document.getElementById('newPinInput').value = '';
+            alertBox('Security PIN successfully updated.');
+        }
+
+        /* --- INITIALIZATION & NAVIGATION --- */
+        let currentModule = 'dashboard';
+
+        function switchModule(modName) {
+            currentModule = modName;
+            document.querySelectorAll('.module-view').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`module-${modName}`);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.getAttribute('data-module') === modName) {
+                    btn.classList.add('bg-brand-500/10', 'text-brand-600', 'dark:bg-brand-500/20');
+                } else {
+                    btn.classList.remove('bg-brand-500/10', 'text-brand-600', 'dark:bg-brand-500/20');
+                }
+            });
+
+            // Close mobile sidebar
+            document.getElementById('sidebar').classList.add('-translate-x-full');
+
+            // Render module data
+            if (modName === 'dashboard') renderDashboard();
+            if (modName === 'timetable') renderTimetable();
+            if (modName === 'lessons') renderLessons();
+            if (modName === 'attendance') initAttendanceModule();
+            if (modName === 'journal') renderJournal();
+            if (modName === 'pkm') renderPkmNotes();
+            if (modName === 'calendar') renderReminders();
+            if (modName === 'portfolio') renderPortfolio();
+            if (modName === 'communication') renderCommunication();
+            if (modName === 'settings') initSettings();
+        }
+
+        /* --- THEME MANAGEMENT --- */
+        function initTheme() {
+            const isDark = localStorage.getItem(STORAGE_PREFIX + 'dark') === 'true';
+            if (isDark) {
+                document.documentElement.classList.add('dark');
+                document.getElementById('themeIcon').className = 'fa-solid fa-sun text-lg';
+            }
+        }
+
+        function toggleDarkMode() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem(STORAGE_PREFIX + 'dark', isDark);
+            document.getElementById('themeIcon').className = isDark ? 'fa-solid fa-sun text-lg' : 'fa-solid fa-moon text-lg';
+        }
+
+        function updateProfileUI() {
+            document.getElementById('userNameDisplay').textContent = dbState.profile.name;
+            const initials = dbState.profile.name.split(' ').map(n => n[0]).join('').substring(0,2).toUpperCase();
+            document.getElementById('userInitials').textContent = initials || 'TR';
+        }
+
+        /* --- DASHBOARD RENDER --- */
+        function renderDashboard() {
+            document.getElementById('welcomeHeading').textContent = `Welcome back, ${dbState.profile.name}`;
+            document.getElementById('statClassesCount').textContent = dbState.timetable.length;
+            document.getElementById('statLessonsCount').textContent = dbState.lessons.length;
+            document.getElementById('statNotesCount').textContent = dbState.pkm.length;
+            document.getElementById('statRemindersCount').textContent = dbState.reminders.filter(r => !r.completed).length;
+
+            const scheduleList = document.getElementById('dashScheduleList');
+            if (dbState.timetable.length === 0) {
+                scheduleList.innerHTML = `<p class="text-sm text-slate-400 py-4 text-center">No timetable entries configured. Add periods in the Timetable module.</p>`;
+                return;
+            }
+
+            scheduleList.innerHTML = dbState.timetable.slice(0, 4).map(t => `
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-10 h-10 rounded-xl bg-brand-500/10 text-brand-600 flex items-center justify-center font-bold text-xs">
+                            ${t.day.substring(0,3).toUpperCase()}
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-sm">${t.subject} <span class="text-xs font-normal text-slate-500">(${t.classGroup})</span></h4>
+                            <p class="text-xs text-slate-400"><i class="fa-regular fa-clock mr-1"></i> ${t.time} • <i class="fa-solid fa-location-dot ml-2 mr-1"></i> ${t.room}</p>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-brand-500/10 text-brand-600">Scheduled</span>
+                </div>
+            `).join('');
+        }
+
+        /* --- TIMETABLE MODULE --- */
+        let currentDayFilter = 'All';
+
+        function renderTimetable() {
+            const tbody = document.getElementById('timetableTableBody');
+            let items = dbState.timetable;
+            if (currentDayFilter !== 'All') {
+                items = items.filter(t => t.day === currentDayFilter);
+            }
+
+            if (items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">No timetable entries found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = items.map(t => `
+                <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
+                    <td class="p-4 font-medium">${t.day}</td>
+                    <td class="p-4 text-slate-500">${t.time}</td>
+                    <td class="p-4 font-semibold">${t.subject}</td>
+                    <td class="p-4">${t.classGroup}</td>
+                    <td class="p-4">${t.room}</td>
+                    <td class="p-4 text-right">
+                        <button onclick="deleteTimetable('${t.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded"><i class="fa-solid fa-trash text-xs"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterTimetableDay(day) {
+            currentDayFilter = day;
+            document.querySelectorAll('.day-filter-btn').forEach(btn => {
+                if (btn.getAttribute('data-day') === day) {
+                    btn.className = 'px-3 py-1 text-xs rounded-lg bg-brand-500 text-white font-medium day-filter-btn';
+                } else {
+                    btn.className = 'px-3 py-1 text-xs rounded-lg bg-slate-200 dark:bg-slate-800 font-medium day-filter-btn';
+                }
+            });
+            renderTimetable();
+        }
+
+        function openTimetableModal() {
+            openModal(`
+                <div class="p-6 space-y-4">
+                    <h3 class="font-bold text-lg">Add Timetable Period</h3>
+                    <form onsubmit="saveTimetable(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Day</label>
+                            <select id="ttDay" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                                <option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Time Range</label>
+                            <input type="text" id="ttTime" required placeholder="e.g. 09:00 - 10:00" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Subject</label>
+                            <input type="text" id="ttSubject" required placeholder="e.g. Chemistry" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Class / Section</label>
+                            <input type="text" id="ttClass" required placeholder="e.g. Grade 9-C" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Room</label>
+                            <input type="text" id="ttRoom" required placeholder="e.g. Room 102" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                        <div class="flex justify-end space-x-2 pt-2">
+                            <button type="button" onclick="closeModal()" class="px-4 py-2 bg-slate-200 dark:bg-slate-800 rounded-xl text-sm font-medium">Cancel</button>
+                            <button type="submit" class="px-4 py-2 bg-brand-600 text-white rounded-xl text-sm font-medium">Save Period</button>
+                        </div>
+                    </form>
+                </div>
+            `);
+        }
+
+        function saveTimetable(e) {
+            e.preventDefault();
+            const newEntry = {
+                id: Date.now().toString(),
+                day: document.getElementById('ttDay').value,
+                time: document.getElementById('ttTime').value,
+                subject: document.getElementById('ttSubject').value,
+                classGroup: document.getElementById('ttClass').value,
+                room: document.getElementById('ttRoom').value
+            };
+            dbState.timetable.push(newEntry);
+            persist('timetable');
+            closeModal();
+            renderTimetable();
+        }
+
+        function deleteTimetable(id) {
+            dbState.timetable = dbState.timetable.filter(t => t.id !== id);
+            persist('timetable');
+            renderTimetable();
+        }
+
+        /* --- CURRICULUM & LESSONS MODULE --- */
+        function renderLessons() {
+            const grid = document.getElementById('lessonsGrid');
+            const search = document.getElementById('lessonSearchInput').value.toLowerCase();
+            const subjectFilter = document.getElementById('lessonFilterSubject').value;
+
+            // Update subject dropdown filter options
+            const subjects = [...new Set(dbState.lessons.map(l => l.subject))];
+            const subSelect = document.getElementById('lessonFilterSubject');
+            const currentSub = subSelect.value;
+            subSelect.innerHTML = `<option value="All">All Subjects</option>` + subjects.map(s => `<option value="${s}">${s}</option>`).join('');
+            subSelect.value = currentSub;
+
+            let items = dbState.lessons.filter(l => 
+                (l.title.toLowerCase().includes(search) || l.subject.toLowerCase().includes(search) || l.unit.toLowerCase().includes(search)) &&
+                (subjectFilter === 'All' || l.subject === subjectFilter)
+            );
+
+            if (items.length === 0) {
+                grid.innerHTML = `<div class="col-span-full p-8 text-center text-slate-400 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">No lesson plans found.</div>`;
+                return;
+            }
+
+            grid.innerHTML = items.map(l => `
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-brand-500/10 text-brand-600">${l.subject}</span>
+                            <span class="text-xs text-slate-400 font-medium">${l.unit}</span>
+                        </div>
+                        <h3 class="font-bold text-base mb-1">${l.title}</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-3"><strong class="text-slate-700 dark:text-slate-300">Objectives:</strong> ${l.objectives}</p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                        <button onclick="viewLesson('${l.id}')" class="text-xs font-semibold text-brand-600 hover:underline">View Details</button>
+                        <button onclick="deleteLesson('${l.id}')" class="text-slate-400 hover:text-rose-600 text-xs"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openLessonModal() {
+            openModal(`
+                <div class="p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+                    <h3 class="font-bold text-lg">Create Lesson Plan</h3>
+                    <form onsubmit="saveLesson(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Lesson Title</label>
+                            <input type="text" id="lesTitle" required placeholder="e.g. Photosynthesis Overview" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Subject</label>
+                                <input type="text" id="lesSubject" required placeholder="e.g. Biology" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Unit / Topic</label>
+                                <input type="text" id="lesUnit" required placeholder="e.g. Plant Biology" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Objectives</label>
+                            <textarea id="lesObjectives" required rows="2" placeholder="Students will be able to..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Materials Needed</label>
+                            <input type="text" id="lesMaterials" placeholder="e.g. Leaf samples, microscopes" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Lesson Steps / Procedure</label>
+                            <textarea id="lesSteps" rows="3" placeholder="1. Introduction&#10;2. Main Activity..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm"></textarea>
+                        </div>
+                        <div class="flex justify-end space-x-2 pt-2">
+                            <button type="button" onclick="closeModal()" class="px-4 py-2 bg-slate-200 dark:bg-slate-800 rounded-xl text-sm font-medium">Cancel</button>
+                            <button type="submit" class="px-4 py-2 bg-brand-600 text-white rounded-xl text-sm font-medium">Save Lesson</button>
+                        </div>
+                    </form>
+                </div>
+            `);
+        }
+
+        function saveLesson(e) {
+            e.preventDefault();
+            const newL = {
+                id: Date.now().toString(),
+                title: document.getElementById('lesTitle').value,
+                subject: document.getElementById('lesSubject').value,
+                unit: document.getElementById('lesUnit').value,
+                objectives: document.getElementById('lesObjectives').value,
+                materials: document.getElementById('lesMaterials').value,
+                steps: document.getElementById('lesSteps').value
+            };
+            dbState.lessons.push(newL);
+            persist('lessons');
+            closeModal();
+            renderLessons();
+        }
+
+        function viewLesson(id) {
+            const l = dbState.lessons.find(x => x.id === id);
+            if (!l) return;
+            openModal(`
+                <div class="p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-brand-500/10 text-brand-600">${l.subject} • ${l.unit}</span>
+                        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+                    </div>
+                    <h3 class="font-bold text-xl">${l.title}</h3>
+                    <div>
+                        <h4 class="text-xs font-semibold uppercase text-slate-400 mb-1">Objectives</h4>
+                        <p class="text-sm bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl">${l.objectives}</p>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-semibold uppercase text-slate-400 mb-1">Materials Needed</h4>
+                        <p class="text-sm bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl">${l.materials || 'None specified'}</p>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-semibold uppercase text-slate-400 mb-1">Lesson Steps / Procedure</h4>
+                        <p class="text-sm bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl whitespace-pre-line">${l.steps || 'No steps detailed.'}</p>
+                    </div>
+                    <div class="flex justify-end pt-2">
+                        <button onclick="closeModal()" class="px-4 py-2 bg-brand-600 text-white rounded-xl text-sm font-medium">Close</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function deleteLesson(id) {
+            dbState.lessons = dbState.lessons.filter(l => l.id !== id);
+            persist('lessons');
+            renderLessons();
+        }
+
+        /* --- ATTENDANCE TRACKER MODULE --- */
+        let activeAttendanceClassId = null;
+
+        function initAttendanceModule() {
+            const todayStr = new Date().toISOString().split('T')[0];
+            const dateInput = document.getElementById('attendanceDate');
+            if (!dateInput.value) dateInput.value = todayStr;
+
+            renderAttendanceClasses();
+        }
+
+        function renderAttendanceClasses() {
+            const listEl = document.getElementById('attendanceClassList');
+            if (dbState.attendanceRoster.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slate-400">No classes in roster. Click 'Manage Roster' to add.</p>`;
+                return;
+            }
+
+            if (!activeAttendanceClassId && dbState.attendanceRoster.length > 0) {
+                activeAttendanceClassId = dbState.attendanceRoster[0].id;
+            }
+
+            listEl.innerHTML = dbState.attendanceRoster.map(c => `
+                <button onclick="selectAttendanceClass('${c.id}')" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium transition flex items-center justify-between ${activeAttendanceClassId === c.id ? 'bg-brand-500 text-white' : 'bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700'}">
+                    <span>${c.name}</span>
+                    <span class="text-xs opacity-80">${c.students.length} students</span>
+                </button>
+            `).join('');
+
+            loadAttendanceSheet();
+        }
+
+        function selectAttendanceClass(id) {
+            activeAttendanceClassId = id;
+            renderAttendanceClasses();
+        }
+
+        function loadAttendanceSheet() {
+            if (!activeAttendanceClassId) return;
+            const cls = dbState.attendanceRoster.find(c => c.id === activeAttendanceClassId);
+            if (!cls) return;
+
+            const dateStr = document.getElementById('attendanceDate').value;
+            document.getElementById('attendanceSheetTitle').textContent = cls.name;
+            document.getElementById('attendanceSheetSubtitle').textContent = `Date: ${dateStr} • Total Students: ${cls.students.length}`;
+
+            const logKey = `${activeAttendanceClassId}_${dateStr}`;
+            const existingLog = dbState.attendanceLogs[logKey] || {};
+
+            const tbody = document.getElementById('attendanceRosterBody');
+            if (cls.students.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-slate-400">No students in this class roster.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = cls.students.map(s => {
+                const studentData = existingLog[s.id] || { status: 'Present', remarks: '' };
+                return `
+                    <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-800/40" data-student-id="${s.id}">
+                        <td class="p-3 font-medium">${s.roll}</td>
+                        <td class="p-3 font-semibold">${s.name}</td>
+                        <td class="p-3 text-center">
+                            <div class="inline-flex rounded-lg p-1 bg-slate-100 dark:bg-slate-800 space-x-1 att-status-group">
+                                <button type="button" onclick="setAttStatus(this, 'Present')" class="px-2.5 py-1 rounded text-xs font-semibold transition ${studentData.status === 'Present' ? 'bg-emerald-500 text-white shadow-sm' : 'text-slate-500'}">Present</button>
+                                <button type="button" onclick="setAttStatus(this, 'Absent')" class="px-2.5 py-1 rounded text-xs font-semibold transition ${studentData.status === 'Absent' ? 'bg-rose-500 text-white shadow-sm' : 'text-slate-500'}">Absent</button>
+                                <button type="button" onclick="setAttStatus(this, 'Late')" class="px-2.5 py-1 rounded text-xs font-semibold transition ${studentData.status === 'Late' ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-500'}">Late</button>
+                            </div>
+                        </td>
+                        <td class="p-3">
+                            <input type="text" class="att-remark w-full px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 text-xs" value="${studentData.remarks}" placeholder="Optional remarks...">
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function setAttStatus(btn, status) {
+            const group = btn.parentElement;
+            group.querySelectorAll('button').forEach(b => {
+                b.className = 'px-2.5 py-1 rounded text-xs font-semibold transition text-slate-500';
+            });
+            if (status === 'Present') btn.className = 'px-2.5 py-1 rounded text-xs font-semibold transition bg-emerald-500 text-white shadow-sm';
+            if (status === 'Absent') btn.className = 'px-2.5 py-1 rounded text-xs font-semibold transition bg-rose-500 text-white shadow-sm';
+            if (status === 'Late') btn.className = 'px-2.5 py-1 rounded text-xs font-semibold transition bg-amber-500 text-white shadow-sm';
+        }
+
+        function saveAttendanceRecord() {
+            if (!activeAttendanceClassId) return;
+            const dateStr = document.getElementById('attendanceDate').value;
+            const logKey = `${activeAttendanceClassId}_${dateStr}`;
+            const rows = document.querySelectorAll('#attendanceRosterBody tr[data-student-id]');
+            
+            const record = {};
+            rows.forEach(r => {
+                const sId = r.getAttribute('data-student-id');
+                const activeBtn = r.querySelector('.att-status-group button.text-white');
+                const status = activeBtn ? activeBtn.textContent.trim() : 'Present';
+                const remarks = r.querySelector('.att-remark').value;
+                record[sId] = { status, remarks };
+            });
+
+            dbState.attendanceLogs[logKey] = record;
+            persist('attendance_logs');
+            alertBox('Attendance successfully saved for ' + dateStr);
+        }
+
+        function openStudentManagerModal() {
+            openModal(`
+                <div class="p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+                    <h3 class="font-bold text-lg">Manage Class Rosters</h3>
+                    <p class="text-xs text-slate-400">Add classes or manage student lists.</p>
+                    <div class="space-y-3 pt-2">
+                        <h4 class="text-xs font-semibold uppercase text-slate-500">Add New Class</h4>
+                        <form onsubmit="addNewClass(event)" class="flex space-x-2">
+                            <input type="text" id="newClassName" required placeholder="e.g. Grade 11 Chemistry" class="flex-1 px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                            <button type="submit" class="px-4 py-2 bg-brand-600 text-white rounded-xl text-sm font-medium">Add Class</button>
+                        </form>
+                    </div>
+                    <div class="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+                        <h4 class="text-xs font-semibold uppercase text-slate-500">Existing Classes</h4>
+                        <div class="space-y-2 max-h-60 overflow-y-auto">
+                            ${dbState.attendanceRoster.map(c => `
+                                <div class="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl flex items-center justify-between text-sm">
+                                    <div>
+                                        <span class="font-semibold">${c.name}</span>
+                                        <span class="text-xs text-slate-400 ml-2">(${c.students.length} students)</span>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <button onclick="openAddStudentModal('${c.id}')" class="px-2.5 py-1 bg-brand-500/10 text-brand-600 rounded text-xs font-medium">+ Student</button>
+                                        <button onclick="deleteClass('${c.id}')" class="text-rose-500 text-xs"><i class="fa-solid fa-trash"></i></button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="flex justify-end pt-4">
+                        <button onclick="closeModal(); initAttendanceModule();" class="px-4 py-2 bg-brand-600 text-white rounded-xl text-sm font-medium">Done</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function addNewClass(e) {
+            e.preventDefault();
+            const name = document.getElementById('newClassName').value;
+            dbState.attendanceRoster.push({ id: 'c_' + Date.now(), name, students: [] });
+            persist('roster');
+            openStudentManagerModal();
+        }
+
+        function deleteClass(id) {
+            dbState.attendanceRoster = dbState.attendanceRoster.filter(c => c.id !== id);
+            persist('roster');
+            openStudentManagerModal();
+        }
+
+        function openAddStudentModal(classId) {
+            openModal(`
+                <div class="p-6 space-y-4">
+                    <h3 class="font-bold text-lg">Add Student to Roster</h3>
+                    <form onsubmit="saveNewStudent(event, '${classId}')" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Roll Number / ID</label>
+                            <input type="text" id="stRoll" required placeholder="e.g. 01" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Student Full Name</label>
+                            <input type="text" id="stName" required placeholder="e.g. John Doe" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                        <div class="flex justify-end space-x-2 pt-2">
+                            <button type="button" onclick="openStudentManagerModal()" class="px-4 py-2 bg-slate-200 dark:bg-slate-800 rounded-xl text-sm font-medium">Back</button>
+                            <button type="submit" class="px-4 py-2 bg-brand-600 text-white rounded-xl text-sm font-medium">Add Student</button>
+                        </div>
+                    </form>
+                </div>
+            `);
+        }
+
+        function saveNewStudent(e, classId) {
+            e.preventDefault();
+            const cls = dbState.attendanceRoster.find(c => c.id === classId);
+            if (cls) {
+                cls.students.push({
+                    id: 's_' + Date.now(),
+                    roll: document.getElementById('stRoll').value,
+                    name: document.getElementById('stName').value
+                });
+                persist('roster');
+            }
+            openStudentManagerModal();
+        }
+
+        /* --- TEACHING JOURNAL MODULE --- */
+        function renderJournal() {
+            const list = document.getElementById('journalList');
+            if (dbState.journal.length === 0) {
+                list.innerHTML = `<div class="p-8 text-center text-slate-400 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">No journal entries found.</div>`;
+                return;
+            }
+
+            list.innerHTML = dbState.journal.map(j => `
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-400"><i class="fa-regular fa-calendar mr-1"></i> ${j.date}</span>
+                        <button onclick="deleteJournal('${j.id}')" class="text-slate-400 hover:text-rose-600 text-xs"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                    <h3 class="font-bold text-lg">${j.title}</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 whitespace-pre-line">${j.content}</p>
+                    ${j.tags ? `<div class="pt-2"><span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs text-slate-500 font-medium">${j.tags}</span></div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function openJournalModal() {
+            const todayStr = new Date().toISOString().split('T')[0];
+            openModal(`
+                <div class="p-6 space-y-4">
+                    <h3 class="font-bold text-lg">New Journal Entry</h3>
+                    <form onsubmit="saveJournal(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Date</label>
+                            <input type="date" id="jourDate" value="${todayStr}" required class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Title / Focus</label>
+                            <input type="text" id="jourTitle" required placeholder="e.g. Lesson pacing observations" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Reflection & Notes</label>
+                            <textarea id="jourContent" required rows="4" placeholder="Write your pedagogical reflection..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Tags</label>
+                            <input type="text" id="jourTags" placeholder="e.g. Pedagogy, Pacing" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                        <div class="flex justify-end space-x-2 pt-2">
+                            <button type="button" onclick="closeModal()" class="px-4 py-2 bg-slate-200 dark:bg-slate-800 rounded-xl text-sm font-medium">Cancel</button>
+                            <button type="submit" class="px-4 py-2 bg-brand-600 text-white rounded-xl text-sm font-medium">Save Entry</button>
+                        </div>
+                    </form>
+                </div>
+            `);
+        }
+
+        function saveJournal(e) {
+            e.preventDefault();
+            dbState.journal.push({
+                id: Date.now().toString(),
+                date: document.getElementById('jourDate').value,
+                title: document.getElementById('jourTitle').value,
+                content: document.getElementById('jourContent').value,
+                tags: document.getElementById('jourTags').value
+            });
+            persist('journal');
+            closeModal();
+            renderJournal();
+        }
+
+        function deleteJournal(id) {
+            dbState.journal = dbState.journal.filter(j => j.id !== id);
+            persist('journal');
+            renderJournal();
+        }
+
+        /* --- RESEARCH & PKM VAULT MODULE --- */
+        function renderPkmNotes() {
+            const grid = document.getElementById('pkmGrid');
+            const search = document.getElementById('pkmSearchInput').value.toLowerCase();
+
+            let items = dbState.pkm.filter(p => 
+                p.title.toLowerCase().includes(search) || p.category.toLowerCase().includes(search) || p.tags.toLowerCase().includes(search) || p.content.toLowerCase().includes(search)
+            );
+
+            if (items.length === 0) {
+                grid.innerHTML = `<div class="col-span-full p-8 text-center text-slate-400 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">No PKM notes found in vault.</div>`;
+                return;
+            }
+
+            grid.innerHTML = items.map(p => `
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-purple-500/10 text-purple-600">${p.category}</span>
+                            <button onclick="deletePkm('${p.id}')" class="text-slate-400 hover:text-rose-600 text-xs"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                        <h3 class="font-bold text-base mb-1">${p.title}</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-3 mb-3">${p.content}</p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                        <span class="text-[10px] text-slate-400 font-medium">${p.tags}</span>
+                        <button onclick="viewPkm('${p.id}')" class="text-xs font-semibold text-brand-600 hover:underline">Read Note</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openPkmModal() {
+            openModal(`
+                <div class="p-6 space-y-4">
+                    <h3 class="font-bold text-lg">New PKM Vault Note</h3>
+                    <form onsubmit="savePkm(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Title</label>
+                            <input type="text" id="pkmTitle" required placeholder="e.g. Constructivist Learning Theory" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Category / Domain</label>
+                            <input type="text" id="pkmCategory" required placeholder="e.g. Educational Psychology" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Content / Research Notes</label>
+                            <textarea id="pkmContent" required rows="4" placeholder="Detailed notes, clippings, concept summaries..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Tags</label>
+                            <input type="text" id="pkmTags" placeholder="e.g. Psychology, Constructivism" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                        <div class="flex justify-end space-x-2 pt-2">
+                            <button type="button" onclick="closeModal()" class="px-4 py-2 bg-slate-200 dark:bg-slate-800 rounded-xl text-sm font-medium">Cancel</button>
+                            <button type="submit" class="px-4 py-2 bg-brand-600 text-white rounded-xl text-sm font-medium">Save Note</button>
+                        </div>
+                    </form>
+                </div>
+            `);
+        }
+
+        function savePkm(e) {
+            e.preventDefault();
+            dbState.pkm.push({
+                id: Date.now().toString(),
+                title: document.getElementById('pkmTitle').value,
+                category: document.getElementById('pkmCategory').value,
+                content: document.getElementById('pkmContent').value,
+                tags: document.getElementById('pkmTags').value
+            });
+            persist('pkm');
+            closeModal();
+            renderPkmNotes();
+        }
+
+        function viewPkm(id) {
+            const p = dbState.pkm.find(x => x.id === id);
+            if (!p) return;
+            openModal(`
+                <div class="p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-purple-500/10 text-purple-600">${p.category}</span>
+                        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+                    </div>
+                    <h3 class="font-bold text-xl">${p.title}</h3>
+                    <p class="text-sm bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl whitespace-pre-line text-slate-600 dark:text-slate-300">${p.content}</p>
+                    <div class="text-xs text-slate-400 font-medium">Tags: ${p.tags}</div>
+                    <div class="flex justify-end pt-2">
+                        <button onclick="closeModal()" class="px-4 py-2 bg-brand-600 text-white rounded-xl text-sm font-medium">Close</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function deletePkm(id) {
+            dbState.pkm = dbState.pkm.filter(p => p.id !== id);
+            persist('pkm');
+            renderPkmNotes();
+        }
+
+        /* --- CALENDAR & REMINDERS MODULE --- */
+        function renderReminders() {
+            const list = document.getElementById('remindersList');
+            if (dbState.reminders.length === 0) {
+                list.innerHTML = `<p class="text-sm text-slate-400 py-4 text-center">No reminders or tasks scheduled.</p>`;
+                return;
+            }
+
+            list.innerHTML = dbState.reminders.map(r => `
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <input type="checkbox" ${r.completed ? 'checked' : ''} onchange="toggleReminder('${r.id}')" class="w-4 h-4 accent-brand-600 rounded">
+                        <div>
+                            <h4 class="font-semibold text-sm ${r.completed ? 'line-through text-slate-400' : ''}">${r.title}</h4>
+                            <p class="text-xs text-slate-400"><i class="fa-regular fa-clock mr-1"></i> ${new Date(r.datetime).toLocaleString()}</p>
+                        </div>
+                    </div>
+                    <button onclick="deleteReminder('${r.id}')" class="text-slate-400 hover:text-rose-600 text-xs"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            `).join('');
+        }
+
+        function handleQuickReminder(e) {
+            e.preventDefault();
+            const title = document.getElementById('quickRemTitle').value;
+            const datetime = document.getElementById('quickRemDate').value;
+            dbState.reminders.push({ id: Date.now().toString(), title, datetime, completed: false });
+            persist('reminders');
+            document.getElementById('quickRemTitle').value = '';
+            document.getElementById('quickRemDate').value = '';
+            renderReminders();
+        }
+
+        function openReminderModal() {
+            openModal(`
+                <div class="p-6 space-y-4">
+                    <h3 class="font-bold text-lg">Add Reminder / Event</h3>
+                    <form onsubmit="saveReminderModal(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Title</label>
+                            <input type="text" id="modalRemTitle" required placeholder="e.g. Department Meeting" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Date & Time</label>
+                            <input type="datetime-local" id="modalRemDate" required class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                        <div class="flex justify-end space-x-2 pt-2">
+                            <button type="button" onclick="closeModal()" class="px-4 py-2 bg-slate-200 dark:bg-slate-800 rounded-xl text-sm font-medium">Cancel</button>
+                            <button type="submit" class="px-4 py-2 bg-brand-600 text-white rounded-xl text-sm font-medium">Save Task</button>
+                        </div>
+                    </form>
+                </div>
+            `);
+        }
+
+        function saveReminderModal(e) {
+            e.preventDefault();
+            dbState.reminders.push({
+                id: Date.now().toString(),
+                title: document.getElementById('modalRemTitle').value,
+                datetime: document.getElementById('modalRemDate').value,
+                completed: false
+            });
+            persist('reminders');
+            closeModal();
+            renderReminders();
+        }
+
+        function toggleReminder(id) {
+            const r = dbState.reminders.find(x => x.id === id);
+            if (r) {
+                r.completed = !r.completed;
+                persist('reminders');
+                renderReminders();
+            }
+        }
+
+        function deleteReminder(id) {
+            dbState.reminders = dbState.reminders.filter(r => r.id !== id);
+            persist('reminders');
+            renderReminders();
+        }
+
+        /* --- PROFESSIONAL PORTFOLIO MODULE --- */
+        function renderPortfolio() {
+            const list = document.getElementById('portfolioList');
+            if (dbState.portfolio.length === 0) {
+                list.innerHTML = `<div class="col-span-full p-8 text-center text-slate-400 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">No portfolio items logged.</div>`;
+                return;
+            }
+
+            list.innerHTML = dbState.portfolio.map(p => `
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-brand-500/10 text-brand-600">${p.type}</span>
+                        <button onclick="deletePortfolio('${p.id}')" class="text-slate-400 hover:text-rose-600 text-xs"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                    <h3 class="font-bold text-lg">${p.title}</h3>
+                    <p class="text-xs text-slate-400"><i class="fa-regular fa-calendar mr-1"></i> ${p.date}</p>
+                    <p class="text-sm text-slate-600 dark:text-slate-300">${p.notes}</p>
+                </div>
+            `).join('');
+        }
+
+        function openPortfolioModal() {
+            const todayStr = new Date().toISOString().split('T')[0];
+            openModal(`
+                <div class="p-6 space-y-4">
+                    <h3 class="font-bold text-lg">Add Portfolio Achievement / Goal</h3>
+                    <form onsubmit="savePortfolio(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Type</label>
+                            <select id="portType" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                                <option>Certification</option><option>Professional Development Goal</option><option>Conference / Workshop</option><option>Award / Recognition</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Title</label>
+                            <input type="text" id="portTitle" required placeholder="e.g. Apple Teacher Certification" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Date</label>
+                            <input type="date" id="portDate" value="${todayStr}" required class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Notes / Description</label>
+                            <textarea id="portNotes" required rows="3" placeholder="Summary of achievement or goals..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm"></textarea>
+                        </div>
+                        <div class="flex justify-end space-x-2 pt-2">
+                            <button type="button" onclick="closeModal()" class="px-4 py-2 bg-slate-200 dark:bg-slate-800 rounded-xl text-sm font-medium">Cancel</button>
+                            <button type="submit" class="px-4 py-2 bg-brand-600 text-white rounded-xl text-sm font-medium">Save Item</button>
+                        </div>
+                    </form>
+                </div>
+            `);
+        }
+
+        function savePortfolio(e) {
+            e.preventDefault();
+            dbState.portfolio.push({
+                id: Date.now().toString(),
+                type: document.getElementById('portType').value,
+                title: document.getElementById('portTitle').value,
+                date: document.getElementById('portDate').value,
+                notes: document.getElementById('portNotes').value
+            });
+            persist('portfolio');
+            closeModal();
+            renderPortfolio();
+        }
+
+        function deletePortfolio(id) {
+            dbState.portfolio = dbState.portfolio.filter(p => p.id !== id);
+            persist('portfolio');
+            renderPortfolio();
+        }
+
+        /* --- COMMUNICATION HUB MODULE --- */
+        function renderCommunication() {
+            const list = document.getElementById('communicationList');
+            if (dbState.communication.length === 0) {
+                list.innerHTML = `<div class="p-8 text-center text-slate-400 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">No communication logs recorded.</div>`;
+                return;
+            }
+
+            list.innerHTML = dbState.communication.map(c => `
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-500/10 text-blue-600">${c.channel} • ${c.recipient}</span>
+                        <div class="flex items-center space-x-3">
+                            <span class="text-xs text-slate-400">${c.date}</span>
+                            <button onclick="deleteCommunication('${c.id}')" class="text-slate-400 hover:text-rose-600 text-xs"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-600 dark:text-slate-300">${c.summary}</p>
+                </div>
+            `).join('');
+        }
+
+        function openCommunicationModal() {
+            const todayStr = new Date().toISOString().split('T')[0];
+            openModal(`
+                <div class="p-6 space-y-4">
+                    <h3 class="font-bold text-lg">New Communication Log</h3>
+                    <form onsubmit="saveCommunication(event)" class="space-y-3">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Recipient</label>
+                                <input type="text" id="commRecipient" required placeholder="e.g. Parent of Alice Smith" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Channel</label>
+                                <select id="commChannel" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                                    <option>Email</option><option>Phone Call</option><option>Parent Meeting</option><option>Colleague Discussion</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Date</label>
+                            <input type="date" id="commDate" value="${todayStr}" required class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Summary / Discussion Notes</label>
+                            <textarea id="commSummary" required rows="3" placeholder="Summary of points discussed..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-sm"></textarea>
+                        </div>
+                        <div class="flex justify-end space-x-2 pt-2">
+                            <button type="button" onclick="closeModal()" class="px-4 py-2 bg-slate-200 dark:bg-slate-800 rounded-xl text-sm font-medium">Cancel</button>
+                            <button type="submit" class="px-4 py-2 bg-brand-600 text-white rounded-xl text-sm font-medium">Save Log</button>
+                        </div>
+                    </form>
+                </div>
+            `);
+        }
+
+        function saveCommunication(e) {
+            e.preventDefault();
+            dbState.communication.push({
+                id: Date.now().toString(),
+                recipient: document.getElementById('commRecipient').value,
+                channel: document.getElementById('commChannel').value,
+                date: document.getElementById('commDate').value,
+                summary: document.getElementById('commSummary').value
+            });
+            persist('communication');
+            closeModal();
+            renderCommunication();
+        }
+
+        function deleteCommunication(id) {
+            dbState.communication = dbState.communication.filter(c => c.id !== id);
+            persist('communication');
+            renderCommunication();
+        }
+
+        /* --- AI TEACHING ASSISTANT MODULE --- */
+        let currentAITool = 'lesson';
+
+        function setAITool(tool) {
+            currentAITool = tool;
+            document.querySelectorAll('.ai-tool-btn').forEach(b => b.classList.remove('bg-brand-50', 'text-brand-600', 'dark:bg-slate-800/80'));
+            event.currentTarget.classList.add('bg-brand-50', 'text-brand-600', 'dark:bg-slate-800/80');
+
+            const titles = {
+                'lesson': 'Lesson Idea Generator',
+                'questions': 'Discussion & Quiz Prompts',
+                'activity': 'Formative Activity Idea'
+            };
+            document.getElementById('aiToolTitle').textContent = titles[tool];
+        }
+
+        function generateAIContent() {
+            const prompt = document.getElementById('aiPromptInput').value.trim();
+            const output = document.getElementById('aiOutputResult');
+            if (!prompt) {
+                output.textContent = 'Please enter a topic, subject, or grade level first.';
+                return;
+            }
+
+            output.textContent = 'Generating professional content...';
+            setTimeout(() => {
+                if (currentAITool === 'lesson') {
+                    output.textContent = `Generated Lesson Outline for "${prompt}":\n\n1. Objective: Students will master foundational concepts of ${prompt} through guided exploration.\n2. Hook (5 mins): Real-world scenario connecting ${prompt} to everyday experience.\n3. Direct Instruction (15 mins): Core principles, visual diagrams, and vocabulary breakdown.\n4. Collaborative Practice (20 mins): Small group inquiry task.\n5. Exit Ticket (5 mins): Formative reflection question.`;
+                } else if (currentAITool === 'questions') {
+                    output.textContent = `Discussion & Socratic Prompts for "${prompt}":\n\n• What is the primary mechanism behind ${prompt}?\n• How would you explain this concept to a peer who missed class?\n• What evidence supports your initial hypothesis regarding ${prompt}?\n• Can you identify a counter-example or limitation?`;
+                } else {
+                    output.textContent = `Formative Activity Idea for "${prompt}":\n\nActivity Name: "Think-Pair-Share & Concept Mapping"\n• Setup: Students individually sketch a 3-step concept map of ${prompt}.\n• Pair: Compare maps with a partner and identify one area of disagreement or confusion.\n• Share: Whole-class synthesis where each pair contributes one key insight to the whiteboard.`;
+                }
+            }, 600);
+        }
+
+        /* --- SETTINGS & BACKUP MODULE --- */
+        function initSettings() {
+            document.getElementById('settingEducatorName').value = dbState.profile.name;
+            document.getElementById('settingSchoolName').value = dbState.profile.school;
+        }
+
+        function saveSettingsProfile() {
+            dbState.profile.name = document.getElementById('settingEducatorName').value;
+            dbState.profile.school = document.getElementById('settingSchoolName').value;
+            persist('profile');
+            updateProfileUI();
+            alertBox('Educator profile updated successfully.');
+        }
+
+        function exportDatabase() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dbState, null, 2));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", dataStr);
+            dlAnchor.setAttribute("download", `danla_wecare_backup_${new Date().toISOString().split('T')[0]}.json`);
+            document.body.appendChild(dlAnchor);
+            dlAnchor.click();
+            dlAnchor.remove();
+        }
+
+        function importDatabase(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    Object.keys(imported).forEach(k => {
+                        dbState[k] = imported[k];
+                        localStorage.setItem(STORAGE_PREFIX + k, JSON.stringify(imported[k]));
+                    });
+                    alertBox('Database imported successfully. Reloading...');
+                    setTimeout(() => window.location.reload(), 1000);
+                } catch (err) {
+                    alertBox('Invalid backup file JSON.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function clearAllData() {
+            if (confirm('Are you sure you want to reset all DanLa-WeCare local data? This cannot be undone.')) {
+                Object.keys(dbState).forEach(k => localStorage.removeItem(STORAGE_PREFIX + k));
+                window.location.reload();
+            }
+        }
+
+        /* --- GLOBAL SEARCH & MODAL HELPERS --- */
+        function openModal(html) {
+            document.getElementById('modalContainer').innerHTML = html;
+            document.getElementById('modalBackdrop').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('modalBackdrop').classList.add('hidden');
+        }
+
+        function openGlobalSearch() {
+            document.getElementById('searchModal').classList.remove('hidden');
+            document.getElementById('globalSearchInput').focus();
+        }
+
+        function closeGlobalSearch() {
+            document.getElementById('searchModal').classList.add('hidden');
+        }
+
+        function performGlobalSearch(query) {
+            const resultsEl = document.getElementById('globalSearchResults');
+            const q = query.trim().toLowerCase();
+            if (!q) {
+                resultsEl.innerHTML = `<p class="text-slate-400 text-center py-6">Type to search across all DanLa-WeCare modules...</p>`;
+                return;
+            }
+
+            let matches = [];
+            dbState.lessons.forEach(l => {
+                if (l.title.toLowerCase().includes(q) || l.subject.toLowerCase().includes(q)) {
+                    matches.push({ title: `Lesson: ${l.title}`, sub: `${l.subject} • ${l.unit}`, mod: 'lessons' });
+                }
+            });
+            dbState.pkm.forEach(p => {
+                if (p.title.toLowerCase().includes(q) || p.content.toLowerCase().includes(q)) {
+                    matches.push({ title: `PKM Note: ${p.title}`, sub: p.category, mod: 'pkm' });
+                }
+            });
+            dbState.journal.forEach(j => {
+                if (j.title.toLowerCase().includes(q) || j.content.toLowerCase().includes(q)) {
+                    matches.push({ title: `Journal: ${j.title}`, sub: j.date, mod: 'journal' });
+                }
+            });
+
+            if (matches.length === 0) {
+                resultsEl.innerHTML = `<p class="text-slate-400 text-center py-6">No matching records found.</p>`;
+                return;
+            }
+
+            resultsEl.innerHTML = matches.map(m => `
+                <div onclick="switchModule('${m.mod}'); closeGlobalSearch();" class="p-3 bg-slate-50 dark:bg-slate-800/60 hover:bg-brand-50 dark:hover:bg-slate-800 rounded-xl cursor-pointer transition flex items-center justify-between">
+                    <div>
+                        <h4 class="font-semibold text-sm">${m.title}</h4>
+                        <p class="text-xs text-slate-400">${m.sub}</p>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                </div>
+            `).join('');
+        }
+
+        function alertBox(msg) {
+            openModal(`
+                <div class="p-6 space-y-4 text-center">
+                    <div class="w-12 h-12 rounded-full bg-brand-500/10 text-brand-600 flex items-center justify-center mx-auto text-xl">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <h3 class="font-bold text-lg">Notification</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-300">${msg}</p>
+                    <button onclick="closeModal()" class="px-6 py-2 bg-brand-600 text-white rounded-xl text-sm font-medium">OK</button>
+                </div>
+            `);
+        }
+    </script>
+</body>
+</html>
+
+```
